@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.ComponentModel;
 using SimaiSharp.ErrorHandling;
 using SimaiSharp.Processors;
 using SimaiSharp.Structures;
@@ -10,9 +9,6 @@ namespace SimaiSharp
 {
     internal static class SimaiDeserializer
     {
-        public static readonly Dictionary<int, int>    NoteGroupAliases = new();
-        public static readonly Dictionary<int, double> JumpMarkers      = new();
-
         internal static int  charIndex;
         internal static int  noteIndex;
         internal static int  slideIndex;
@@ -36,8 +32,6 @@ namespace SimaiSharp
             if (bytes.Length == 0)
                 return new SimaiChart();
 
-            NoteGroupAliases.Clear();
-            JumpMarkers.Clear();
             charIndex  = 0;
             noteIndex  = 0;
             slideIndex = 0;
@@ -142,10 +136,11 @@ namespace SimaiSharp
             throw new T { column = column, line = line };
 
         /// <summary>
-        /// Responsible for stripping comments and keeping track of the current line and column
+        /// Progresses the reader by 1 byte,
         /// </summary>
-        /// <param name="bytes"></param>
-        /// <returns></returns>
+        /// <remarks>
+        /// Also strips comments and keeps track of the current line and column
+        /// </remarks>
         internal static byte Pop(ReadOnlySpan<byte> bytes)
         {
             byte currentByte;
@@ -228,7 +223,7 @@ namespace SimaiSharp
 
             while (low != high)
             {
-                var mid = (low + high) / 2;
+                var mid = (low + high) >> 1;
                 if (timedList[mid].GetTime() <= value)
                     low = mid + 1;
                 else
